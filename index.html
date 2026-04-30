@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liabilities & Expenses Tracker</title>
+<style>
+body{font-family:Arial;background:#f4f6f9;margin:0;padding:20px}
+h1{text-align:center}
+.container{max-width:900px;margin:auto}
+.card{background:#fff;padding:15px;border-radius:10px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+input,button{padding:8px;margin:5px;border-radius:5px;border:1px solid #ccc}
+button{background:#4CAF50;color:white;cursor:pointer}
+button:hover{background:#45a049}
+.table{width:100%;border-collapse:collapse;margin-top:10px}
+.table th,.table td{border:1px solid #ddd;padding:8px;text-align:center}
+.section-title{font-size:18px;margin-bottom:10px}
+.expense-buttons button{margin:5px;background:#007BFF}
+.expense-buttons button:hover{background:#0056b3}
+</style>
+</head>
+<body><h1>Liabilities & Expenses Tracker</h1>
+<div class="container"><!-- Credit Card Section --><div class="card">
+<div class="section-title">Credit Cards</div>
+<input type="text" id="ccName" placeholder="Card Name">
+<input type="number" id="ccLimit" placeholder="Limit">
+<input type="number" id="ccDue" placeholder="Due Amount">
+<input type="date" id="ccDate">
+<button onclick="addCC()">Add</button>
+<table class="table" id="ccTable">
+<tr><th>Name</th><th>Limit</th><th>Due</th><th>Due Date</th><th>Delete</th></tr>
+<h3 id=""ccTotal">Total Due: Rs. 0 </h3>
+</table>
+
+</div><!-- Loan Section --><div class="card">
+<div class="section-title">Loans</div>
+<input type="text" id="loanName" placeholder="Loan Name">
+<input type="number" id="loanAmount" placeholder="Total Amount">
+<input type="number" id="loanEMI" placeholder="EMI">
+<input type="date" id="loanDate">
+<button onclick="addLoan()">Add</button>
+<table class="table" id="loanTable">
+<tr><th>Name</th><th>Amount</th><th>EMI</th><th>Due Date</th><th>Delete</th></tr>
+<h3 id=""loan Total">Total EMI: Rs. 0 </h3>
+</table>
+
+</div><!-- Expenses Section --><div class="card">
+<div class="section-title">Expenses</div>
+<div class="expense-buttons">
+<button onclick="selectCategory('Home')">Home</button>
+<button onclick="selectCategory('Car')">Car</button>
+<button onclick="selectCategory('Activa')">Activa</button>
+<button onclick="selectCategory('Other')">Other</button>
+</div><h3 id="currentCategory">Select Category</h3>
+<input type="text" id="expenseName" placeholder="Expense Name">
+<input type="number" id="expenseAmount" placeholder="Amount">
+<button onclick="addExpense()">Add Expense</button><table class="table" id="expenseTable">
+<tr><th>Category</th><th>Name</th><th>Amount</th><th>Delete</th></tr>
+<h3 id=""ExpenseTotal">Total expenses: Rs. 0 </h3>
+</table>
+</div></div>
+<script>
+  let ccData = JSON.parse(localStorage.getItem("ccData")) || [];
+let loanData = JSON.parse(localStorage.getItem("loanData")) || [];
+let expenseData = JSON.parse(localStorage.getItem("expenseData")) || [];
+let currentCategory = "";
+
+function selectCategory(cat){
+currentCategory = cat;
+document.getElementById("currentCategory").innerText = "Category: " + cat;
+}
+
+function addCC(){
+let name = ccName.value;
+let limit = ccLimit.value;
+let due = ccDue.value;
+let date = ccDate.value;
+
+let obj = {name, limit, due, date};
+ccData.push(obj);
+localStorage.setItem("ccData", JSON.stringify(ccData));
+
+renderCC();
+}
+function addLoan(){
+let name = loanName.value;
+let amount = loanAmount.value;
+let emi = loanEMI.value;
+let date = loanDate.value;
+
+let obj = {name, amount, emi, date};
+loanData.push(obj);
+localStorage.setItem("loanData", JSON.stringify(loanData));
+
+renderLoan();
+}
+function addExpense(){
+if(currentCategory === ""){
+alert("Select category first");
+return;
+}
+
+let name = expenseName.value;
+let amount = expenseAmount.value;
+
+let obj = {category: currentCategory, name, amount};
+expenseData.push(obj);
+localStorage.setItem("expenseData", JSON.stringify(expenseData));
+
+renderExpense();
+}function renderCC(){
+let table = document.getElementById("ccTable");
+table.innerHTML = `<tr><th>Name</th><th>Limit</th><th>Due</th><th>Due Date</th><th>Delete</th></tr>`;
+
+let totalDue = 0;
+
+ccData.forEach((item, index)=>{
+totalDue += Number(item.due);
+
+let row = table.insertRow();
+row.innerHTML = `
+<td>${item.name}</td>
+<td>${item.limit}</td>
+<td>${item.due}</td>
+<td>${item.date}</td>
+<td><button onclick="deleteCC(${index})">X</button></td>
+`;
+});
+
+document.getElementById("ccTotal").innerText = "Total Due: ₹" + totalDue;
+}
+
+function renderLoan(){
+let table = document.getElementById("loanTable");
+table.innerHTML = `<tr><th>Name</th><th>Amount</th><th>EMI</th><th>Due Date</th><th>Delete</th></tr>`;
+
+let totalEMI = 0;
+
+loanData.forEach((item, index)=>{
+totalEMI += Number(item.emi);
+
+let row = table.insertRow();
+row.innerHTML = `
+<td>${item.name}</td>
+<td>${item.amount}</td>
+<td>${item.emi}</td>
+<td>${item.date}</td>
+<td><button onclick="deleteLoan(${index})">X</button></td>
+`;
+});
+
+document.getElementById("loanTotal").innerText = "Total EMI: ₹" + totalEMI;
+}
+
+function renderExpense(){
+let table = document.getElementById("expenseTable");
+table.innerHTML = `<tr><th>Category</th><th>Name</th><th>Amount</th><th>Delete</th></tr>`;
+
+let total = 0;
+
+expenseData.forEach((item, index)=>{
+total += Number(item.amount);
+
+let row = table.insertRow();
+row.innerHTML = `
+<td>${item.category}</td>
+<td>${item.name}</td>
+<td>${item.amount}</td>
+<td><button onclick="deleteExpense(${index})">X</button></td>
+`;
+});
+
+document.getElementById("expenseTotal").innerText = "Total Expenses: ₹" + total;
+}
+function deleteCC(i){
+ccData.splice(i,1);
+localStorage.setItem("ccData", JSON.stringify(ccData));
+renderCC();
+}
+
+function deleteLoan(i){
+loanData.splice(i,1);
+localStorage.setItem("loanData", JSON.stringify(loanData));
+renderLoan();
+}
+
+function deleteExpense(i){
+expenseData.splice(i,1);
+localStorage.setItem("expenseData", JSON.stringify(expenseData));
+renderExpense();
+}renderCC();
+renderLoan();
+renderExpense();
+
+</script></body>
+</html>
